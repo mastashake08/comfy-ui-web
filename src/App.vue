@@ -364,9 +364,17 @@ async function runQueue() {
   if (queueing.value) return
   if (collab.role === 'guest') {
     // Runs happen on the host's machine; send the request there.
+    // Build the prompts here (with this guest's seeds) and let the host run exactly these.
+    let prompts
+    try {
+      prompts = buildPrompts(Math.max(1, batch.value | 0))
+    } catch (e) {
+      toast(e.message, 'error', 10000)
+      return
+    }
     queueing.value = true
     try {
-      const res = await requestQueue(Math.max(1, batch.value | 0))
+      const res = await requestQueue(prompts.length, prompts)
       if (res.ok) toast(`Queued on the host (${res.count} prompt${res.count > 1 ? 's' : ''})`, 'success', 2500)
       else toast(`On the host: ${res.error}`, 'error', 10000)
     } finally {
@@ -381,6 +389,27 @@ async function runQueue() {
     if (/\.(safetensors|ckpt|pt|pth|bin|gguf|sft)'? not in /i.test(res.error)) {
       toastAction('Some models are missing on your server.', 'Open Models', () => (showModels.value = true))
     }
+  }
+}
+
+// API prompts for `count` runs, applying seed "control after generate" between them.
+function buildPrompts(count) {
+  const prompts = []
+  for (let i = 0; i < count; i++) {
+    prompts.push(toPrompt(nodes.value, edges.value, defs.value))
+    applySeedControls()
+  }
+  return prompts
+}
+
+// Queue prompts a guest already built (their seeds), on this machine's ComfyUI.
+async function queuePrompts(prompts) {
+  if (state.connection !== 'connected') return { ok: false, error: 'Not connected to a ComfyUI server.' }
+  try {
+    for (const p of prompts) await queuePrompt(p, serialize())
+    return { ok: true, count: prompts.length }
+  } catch (e) {
+    return { ok: false, error: `Queue failed: ${e.message}` }
   }
 }
 
@@ -474,7 +503,7 @@ function onKeydown(ev) {
 
 // ---------------------------------------------------------------- collaboration
 
-initCollab({ nodes, edges, findNode, findEdge, addNodes, removeNodes, addEdges, removeEdges, restyle, serialize, applyGraph, queueOnHost })
+initCollab({ nodes, edges, findNode, findEdge, addNodes, removeNodes, addEdges, removeEdges, restyle, serialize, applyGraph, queueOnHost, queuePrompts })
 
 function onCanvasMove(ev) {
   if (collab.peers.length > 1) sendCursor(flowPointFromEvent(ev))

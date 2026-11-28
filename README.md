@@ -43,6 +43,7 @@ People who open the link join your canvas: edits, new nodes and connections sync
 - Guests get the host's node list and graph, so they don't need their own ComfyUI.
 - Anyone can press **Queue**, but every run executes on the host's ComfyUI server. Progress, previews, errors and result images stream to everyone.
 - Connections are peer-to-peer over WebRTC ([PeerJS](https://peerjs.com)). The free public PeerJS server only introduces browsers to each other; graph data flows directly between them. Very strict networks that block peer-to-peer traffic may not be able to connect.
+- To host without keeping a browser open, run [comfy-peer-host](https://github.com/mastashake08/comfy-peer-host) on the ComfyUI machine. It's a small Python program that speaks the same protocol.
 - Anyone with the invite link can join and edit, so share it only with people you trust. The host can remove people from the session.
 
 ## Hosted on GitHub Pages

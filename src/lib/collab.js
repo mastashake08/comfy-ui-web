@@ -5,7 +5,7 @@
 // it forwards execution state, previews and result images to guests.
 //
 // Wire messages ({ t: type, ... }):
-//   guest -> host : hello {name} | ops {ops} | cursor {x, y} | queue {count, reqId}
+//   guest -> host : hello {name} | ops {ops} | cursor {x, y} | queue {count, reqId, prompts}
 //   host -> guest : welcome {self, peers, objectInfo, graph, exec}
 //                   ops {ops, from} | peers {peers} | cursor {id, x, y} | exec {...}
 //                   image {nodeId, promptId, filename, mime, buf} | preview {mime, buf}
@@ -402,7 +402,9 @@ function onGuestConnection(conn) {
         await new Promise((r) => setTimeout(r, 60)) // let watchers settle on the applied edits
         const count = Math.min(100, Math.max(1, msg.count | 0))
         toast(`${g.info.name} queued ${count > 1 ? `${count} runs` : 'a run'}`, 'info', 3000)
-        const res = await flow.queueOnHost(count)
+        const res = Array.isArray(msg.prompts) && msg.prompts.length
+          ? await flow.queuePrompts(msg.prompts.slice(0, 100))
+          : await flow.queueOnHost(count)
         if (conn.open) conn.send({ t: 'queued', reqId: msg.reqId, ...res })
       })
     } else if (g && msg.t === 'cursor') {
@@ -503,14 +505,14 @@ export async function joinSession(code, name) {
 const pendingQueues = new Map()
 
 // Guest: ask the host to queue the shared graph on its machine. Resolves with the host's result.
-export function requestQueue(count = 1) {
+export function requestQueue(count = 1, prompts) {
   if (collab.role !== 'guest' || !hostConn?.open) return Promise.resolve({ ok: false, error: 'Not connected to the host.' })
   // Flush our pending edits first so the host runs exactly what we see.
   clearTimeout(diffTimer)
   const ops = diffGraph()
   if (ops.length) hostConn.send({ t: 'ops', ops })
   const reqId = randomId(6)
-  hostConn.send({ t: 'queue', count, reqId })
+  hostConn.send({ t: 'queue', count, reqId, prompts })
   return new Promise((resolve) => {
     pendingQueues.set(reqId, resolve)
     setTimeout(() => {
