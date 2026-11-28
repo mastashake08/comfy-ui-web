@@ -32,6 +32,14 @@ export const state = reactive({
 })
 
 export const defs = shallowRef({})
+// The raw /object_info, kept so a collaboration host can hand it to guests.
+export let rawObjectInfo = null
+
+export function setObjectInfo(info) {
+  rawObjectInfo = info
+  defs.value = normalizeDefs(info)
+  state.defsLoaded = true
+}
 
 export let client = new ComfyClient(state.serverUrl, state.clientId)
 
@@ -56,11 +64,14 @@ export async function connect(serverUrl = state.serverUrl) {
   client = new ComfyClient(state.serverUrl, state.clientId)
   state.connection = 'connecting'
   state.connectionError = ''
+  const myClient = client
   try {
-    const info = await client.getObjectInfo()
-    defs.value = normalizeDefs(info)
-    state.defsLoaded = true
+    const info = await myClient.getObjectInfo()
+    // Superseded while waiting (e.g. we joined a collaboration session): don't clobber it.
+    if (client !== myClient || state.connection === 'session') return false
+    setObjectInfo(info)
   } catch (e) {
+    if (client !== myClient || state.connection === 'session') return false
     state.connection = 'error'
     state.connectionError =
       e instanceof TypeError
@@ -70,7 +81,7 @@ export async function connect(serverUrl = state.serverUrl) {
   }
   client.connect({
     open: () => {
-      state.connection = 'connected'
+      if (state.connection !== 'session') state.connection = 'connected'
     },
     close: () => {
       if (state.connection === 'connected') state.connection = 'connecting'
@@ -81,12 +92,12 @@ export async function connect(serverUrl = state.serverUrl) {
       state.preview = URL.createObjectURL(blob)
     },
   })
-  state.connection = 'connected'
+  if (state.connection !== 'session') state.connection = 'connected'
   return true
 }
 
 export async function refreshDefs() {
-  defs.value = normalizeDefs(await client.getObjectInfo())
+  setObjectInfo(await client.getObjectInfo())
 }
 
 function handleMessage(type, data) {
@@ -189,3 +200,11 @@ export async function queuePrompt(prompt, workflow, opts) {
     throw e
   }
 }
+
+// Drop our own server connection (used while joined to someone else's session).
+export function disconnectServer(label = 'session') {
+  client.disconnect()
+  state.connection = label
+  state.connectionError = ''
+}
+

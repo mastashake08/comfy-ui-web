@@ -93,13 +93,20 @@ function structuredCloneSafe(v) {
   return v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v
 }
 
+// In a collaboration session each participant allocates ids from its own residue class
+// (id % stride === slot) so nodes added at the same moment never collide.
+export const idSpace = { slot: 0, stride: 1 }
+
 export function nextId(nodes) {
   let max = 0
   for (const n of nodes) {
     const v = Number(n.id)
     if (Number.isFinite(v) && v > max) max = v
   }
-  return max + 1
+  const { slot, stride } = idSpace
+  let id = max + 1
+  while (id % stride !== slot % stride) id++
+  return id
 }
 
 // ---------------------------------------------------------------------------

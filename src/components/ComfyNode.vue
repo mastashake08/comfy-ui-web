@@ -10,6 +10,7 @@ import { Switch } from '@/components/ui/switch'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Progress } from '@/components/ui/progress'
 import { defs, state, client, refreshDefs, toast } from '@/lib/store.js'
+import { collab } from '@/lib/collab.js'
 import { typeColor, SEED_CONTROLS, categoryStyle } from '@/lib/nodeDefs.js'
 import { outHandle, nodeInputs, fillDefaults } from '@/lib/workflow.js'
 
@@ -102,7 +103,8 @@ async function upload(input, ev) {
 }
 
 function inputPreview(input) {
-  if (!input.options.image_upload) return null
+  // Guests can't reach the host's server, so there's nothing to preview.
+  if (!input.options.image_upload || collab.role === 'guest') return null
   const value = props.data.widgets[input.name]
   if (!value) return null
   const parts = String(value).split('/')
@@ -238,7 +240,7 @@ function finishTitle(ev) {
             </NativeSelectOption>
             <NativeSelectOption v-for="v in input.values" :key="v" :value="v">{{ v }}</NativeSelectOption>
           </NativeSelect>
-          <Button v-if="input.options.image_upload" as="label" variant="outline" size="icon-sm" class="nodrag cursor-pointer" title="Upload image">
+          <Button v-if="input.options.image_upload && collab.role !== 'guest'" as="label" variant="outline" size="icon-sm" class="nodrag cursor-pointer" title="Upload image">
             <Upload />
             <input type="file" accept="image/*" hidden @change="upload(input, $event)" />
           </Button>

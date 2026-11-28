@@ -23,6 +23,16 @@ COMFY_URL=http://192.168.1.20:8188 npm run dev  # different ComfyUI server
 With the URL field blank, the app talks to its own origin's `/api`, which Vite proxies to ComfyUI in both `dev` and `preview`.
 For a static deploy (`npm run build`, then serve `dist/`), either put a reverse proxy in front that forwards `/api` (including websockets) to ComfyUI, or enter the server URL in the app and start ComfyUI with `--enable-cors-header`.
 
+## Collaboration
+
+Click **Collaborate** in the toolbar, enter your name, and **Start a session** to get an invite link.
+People who open the link join your canvas: edits, new nodes and connections sync live, and everyone's cursor is shown.
+
+- Guests get the host's node list and graph, so they don't need their own ComfyUI.
+- Anyone can press **Queue**, but every run executes on the host's ComfyUI server. Progress, previews, errors and result images stream to everyone.
+- Connections are peer-to-peer over WebRTC ([PeerJS](https://peerjs.com)). The free public PeerJS server only introduces browsers to each other; graph data flows directly between them. Very strict networks that block peer-to-peer traffic may not be able to connect.
+- Anyone with the invite link can join and edit, so share it only with people you trust. The host can remove people from the session.
+
 ## Hosted on GitHub Pages
 
 Pushing a `v*` tag runs `.github/workflows/pages.yml`, which builds and deploys the app to GitHub Pages.

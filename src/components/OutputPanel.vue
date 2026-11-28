@@ -76,10 +76,10 @@ onBeforeUnmount(() => {
         <h2 class="text-sm font-semibold">Queue</h2>
         <Badge variant="secondary" class="tabular-nums">{{ state.queueRemaining }} remaining</Badge>
         <span class="flex-1" />
-        <Button variant="destructive" size="xs" :disabled="!state.running" title="Stop the current run" @click="act(() => client.interrupt(), 'Interrupt sent')">
+        <Button variant="destructive" size="xs" :disabled="!state.running || state.connection !== 'connected'" title="Stop the current run" @click="act(() => client.interrupt(), 'Interrupt sent')">
           <Square /> Stop
         </Button>
-        <Button variant="outline" size="xs" :disabled="!queue.pending.length" title="Remove all pending items" @click="act(() => client.clearQueue(), 'Queue cleared')">
+        <Button variant="outline" size="xs" :disabled="!queue.pending.length || state.connection !== 'connected'" title="Remove all pending items" @click="act(() => client.clearQueue(), 'Queue cleared')">
           <ListX /> Clear
         </Button>
       </div>

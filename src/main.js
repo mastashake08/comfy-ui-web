@@ -8,3 +8,6 @@ import './style.css'
 import App from './App.vue'
 
 createApp(App).mount('#app')
+
+// Dev-only handle for automated browser tests.
+if (import.meta.env.DEV) import('./lib/store.js').then((m) => (window.__comfy = m))

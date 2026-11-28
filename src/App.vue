@@ -40,6 +40,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import PwaPrompt from './components/PwaPrompt.vue'
+import CollabMenu from './components/CollabMenu.vue'
+import CursorLayer from './components/CursorLayer.vue'
+import { collab, initCollab, sendCursor, requestQueue } from './lib/collab.js'
 import { state, defs, connect, queuePrompt, toast } from './lib/store.js'
 import { typesCompatible, typeColor } from './lib/nodeDefs.js'
 import {
@@ -47,6 +50,7 @@ import {
   makeNode,
   makeEdge,
   nextId,
+  idSpace,
   outIndex,
   toPrompt,
   nextSeed,
@@ -83,6 +87,8 @@ const {
   addSelectedNodes,
   removeSelectedElements,
   findNode,
+  findEdge,
+  removeNodes,
 } = useVueFlow(FLOW_ID)
 
 const wrapper = ref(null)
@@ -332,6 +338,8 @@ watch(
   () => {
     clearTimeout(saveTimer)
     saveTimer = setTimeout(() => {
+      // A guest is editing the host's graph; don't overwrite their own saved canvas with it.
+      if (collab.role === 'guest') return
       try {
         localStorage.setItem(GRAPH_KEY, JSON.stringify(serialize()))
       } catch {
@@ -346,20 +354,38 @@ watch(
 
 async function runQueue() {
   if (queueing.value) return
-  if (state.connection !== 'connected') {
-    toast('Not connected to a ComfyUI server.', 'error')
+  if (collab.role === 'guest') {
+    // Runs happen on the host's machine; send the request there.
+    queueing.value = true
+    try {
+      const res = await requestQueue(Math.max(1, batch.value | 0))
+      if (res.ok) toast(`Queued on the host (${res.count} prompt${res.count > 1 ? 's' : ''})`, 'success', 2500)
+      else toast(`On the host: ${res.error}`, 'error', 10000)
+    } finally {
+      queueing.value = false
+    }
     return
   }
+  const res = await queueOnHost(Math.max(1, batch.value | 0))
+  if (res.ok) toast(res.count > 1 ? `Queued ${res.count} prompts` : 'Prompt queued', 'success', 2000)
+  else toast(res.error, 'error', 10000)
+}
+
+// Queue the current graph on this machine's ComfyUI. Used by the local Queue button and,
+// when hosting, for runs requested by guests. Returns { ok, count } or { ok: false, error }.
+async function queueOnHost(count = 1) {
+  if (state.connection !== 'connected') return { ok: false, error: 'Not connected to a ComfyUI server.' }
+  if (queueing.value && collab.role !== 'host') return { ok: false, error: 'Already queueing.' }
   queueing.value = true
   try {
-    for (let i = 0; i < Math.max(1, batch.value | 0); i++) {
+    for (let i = 0; i < count; i++) {
       const prompt = toPrompt(nodes.value, edges.value, defs.value)
       await queuePrompt(prompt, serialize())
       applySeedControls()
     }
-    toast(batch.value > 1 ? `Queued ${batch.value} prompts` : 'Prompt queued', 'success', 2000)
+    return { ok: true, count }
   } catch (e) {
-    toast(e instanceof PromptBuildError ? e.message : `Queue failed: ${e.message}`, 'error', 10000)
+    return { ok: false, error: e instanceof PromptBuildError ? e.message : `Queue failed: ${e.message}` }
   } finally {
     queueing.value = false
   }
@@ -396,7 +422,8 @@ function paste() {
   let id = nextId(nodes.value)
   const map = new Map()
   const newNodes = clipboard.nodes.map((n) => {
-    const nid = String(id++)
+    const nid = String(id)
+    id += idSpace.stride
     map.set(n.id, nid)
     return { id: nid, type: 'comfy', position: { x: n.position.x + 40, y: n.position.y + 40 }, data: JSON.parse(JSON.stringify(n.data)) }
   })
@@ -432,6 +459,14 @@ function onKeydown(ev) {
   }
 }
 
+// ---------------------------------------------------------------- collaboration
+
+initCollab({ nodes, edges, findNode, findEdge, addNodes, removeNodes, addEdges, removeEdges, restyle, serialize, applyGraph, queueOnHost })
+
+function onCanvasMove(ev) {
+  if (collab.peers.length > 1) sendCursor(flowPointFromEvent(ev))
+}
+
 // ---------------------------------------------------------------- startup
 
 async function doConnect() {
@@ -463,6 +498,7 @@ const statusColor = {
   connecting: 'bg-warning animate-pulse',
   error: 'bg-destructive',
   disconnected: 'bg-muted-foreground',
+  session: 'bg-primary',
 }
 </script>
 
@@ -520,11 +556,13 @@ const statusColor = {
 
         <span class="flex-1" />
 
+        <CollabMenu />
+
         <Popover v-model:open="showSettings">
           <PopoverTrigger as-child>
             <Button variant="outline" size="sm" class="max-w-56 min-w-0" :title="state.connectionError || state.connection">
               <span :class="cn('size-2 shrink-0 rounded-full', statusColor[state.connection])" />
-              <span class="truncate">{{ state.serverUrl || 'Local proxy' }}</span>
+              <span class="truncate">{{ state.connection === 'session' ? "Host's server" : state.serverUrl || 'Local proxy' }}</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent align="end" class="w-80">
@@ -548,7 +586,7 @@ const statusColor = {
               </p>
               <div class="flex justify-end gap-2">
                 <Button type="button" variant="ghost" size="sm" @click="showSettings = false">Cancel</Button>
-                <Button type="submit" size="sm">Connect</Button>
+                <Button type="submit" size="sm" :disabled="collab.role === 'guest'" :title="collab.role === 'guest' ? 'Leave the session to use your own server' : ''">Connect</Button>
               </div>
             </form>
           </PopoverContent>
@@ -565,7 +603,7 @@ const statusColor = {
           />
           <Tooltip>
             <TooltipTrigger as-child>
-              <Button class="rounded-l-none" :disabled="queueing || state.connection !== 'connected'" @click="runQueue">
+              <Button class="rounded-l-none" :disabled="queueing || (state.connection !== 'connected' && collab.role !== 'guest')" @click="runQueue">
                 <Loader2 v-if="queueing" class="animate-spin" />
                 <Play v-else />
                 <span class="hidden sm:inline">Queue</span>
@@ -595,7 +633,7 @@ const statusColor = {
       </aside>
 
       <!-- Canvas -->
-      <main ref="wrapper" class="relative min-h-0 min-w-0 [grid-area:canvas]" @dragover.prevent @drop.prevent="onDrop" @dblclick="onDblClick">
+      <main ref="wrapper" class="relative min-h-0 min-w-0 [grid-area:canvas]" @dragover.prevent @drop.prevent="onDrop" @dblclick="onDblClick" @mousemove="onCanvasMove">
         <VueFlow
           :id="FLOW_ID"
           :is-valid-connection="isValidConnection"
@@ -630,6 +668,8 @@ const statusColor = {
             <Button class="pointer-events-auto" variant="outline" @click="showSettings = true"><Server /> Server settings</Button>
           </template>
         </div>
+
+        <CursorLayer v-if="collab.peers.length > 1" />
 
         <template v-if="quickAdd">
           <div class="absolute inset-0 z-39" @click="quickAdd = null" />
