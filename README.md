@@ -23,6 +23,18 @@ COMFY_URL=http://192.168.1.20:8188 npm run dev  # different ComfyUI server
 With the URL field blank, the app talks to its own origin's `/api`, which Vite proxies to ComfyUI in both `dev` and `preview`.
 For a static deploy (`npm run build`, then serve `dist/`), either put a reverse proxy in front that forwards `/api` (including websockets) to ComfyUI, or enter the server URL in the app and start ComfyUI with `--enable-cors-header`.
 
+## Models
+
+The **Models** button lists every model file the current workflow loads and marks the ones your server is missing.
+For each missing file it finds a download, either from links embedded in the workflow (as in official templates) or by
+searching Comfy-Org's Hugging Face repositories, and suggests the right folder. **Download** asks the server to fetch the
+file through ComfyUI-Manager, so it lands in the server's own model folders. Once it finishes, the node dropdowns refresh.
+The other tabs list what's installed and let you download any Hugging Face or GitHub link.
+
+Downloads need ComfyUI-Manager (`--enable-manager`, on by default in Comfy Desktop). Manager refuses model downloads
+when ComfyUI listens on the network (`--listen`) unless `network_mode = personal_cloud` is set in
+`ComfyUI/user/__manager/config.ini`. If you only use this app on the same computer, leave `--listen` off.
+
 ## Collaboration
 
 Click **Collaborate** in the toolbar, enter your name, and **Start a session** to get an invite link.

@@ -21,6 +21,7 @@ import {
   ChevronDown,
   Server,
   Workflow,
+  HardDrive,
 } from '@lucide/vue'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -41,9 +42,15 @@ import {
 } from '@/components/ui/dropdown-menu'
 import PwaPrompt from './components/PwaPrompt.vue'
 import CollabMenu from './components/CollabMenu.vue'
+import ModelManager from './components/ModelManager.vue'
 import CursorLayer from './components/CursorLayer.vue'
 import { collab, initCollab, sendCursor, requestQueue } from './lib/collab.js'
 import { state, defs, connect, queuePrompt, toast } from './lib/store.js'
+import { toast as sonner } from 'vue-sonner'
+
+function toastAction(message, label, onClick) {
+  sonner.warning(message, { duration: 12000, action: { label, onClick } })
+}
 import { typesCompatible, typeColor } from './lib/nodeDefs.js'
 import {
   FORMAT,
@@ -95,6 +102,7 @@ const wrapper = ref(null)
 const fileInput = ref(null)
 const serverDraft = ref(state.serverUrl)
 const showSettings = ref(false)
+const showModels = ref(false)
 const narrowQuery = window.matchMedia('(max-width: 900px)')
 const narrow = ref(narrowQuery.matches)
 const showLibrary = ref(!narrow.value)
@@ -368,7 +376,12 @@ async function runQueue() {
   }
   const res = await queueOnHost(Math.max(1, batch.value | 0))
   if (res.ok) toast(res.count > 1 ? `Queued ${res.count} prompts` : 'Prompt queued', 'success', 2000)
-  else toast(res.error, 'error', 10000)
+  else {
+    toast(res.error, 'error', 10000)
+    if (/\.(safetensors|ckpt|pt|pth|bin|gguf|sft)'? not in /i.test(res.error)) {
+      toastAction('Some models are missing on your server.', 'Open Models', () => (showModels.value = true))
+    }
+  }
 }
 
 // Queue the current graph on this machine's ComfyUI. Used by the local Queue button and,
@@ -556,6 +569,15 @@ const statusColor = {
 
         <span class="flex-1" />
 
+        <Tooltip>
+          <TooltipTrigger as-child>
+            <Button variant="outline" size="sm" class="px-2" @click="showModels = true">
+              <HardDrive />
+              <span class="hidden lg:inline">Models</span>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Download and manage models</TooltipContent>
+        </Tooltip>
         <CollabMenu />
 
         <Popover v-model:open="showSettings">
@@ -693,5 +715,6 @@ const statusColor = {
     </div>
     <Toaster position="bottom-center" theme="dark" rich-colors close-button />
     <PwaPrompt />
+    <ModelManager v-model:open="showModels" />
   </TooltipProvider>
 </template>

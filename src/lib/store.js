@@ -72,11 +72,18 @@ export async function connect(serverUrl = state.serverUrl) {
     setObjectInfo(info)
   } catch (e) {
     if (client !== myClient || state.connection === 'session') return false
+    // Hosted copy with the default address: Comfy Desktop listens on 8189, standalone on 8188.
+    const alt = { 'http://127.0.0.1:8188': 'http://127.0.0.1:8189', 'http://127.0.0.1:8189': 'http://127.0.0.1:8188' }[state.serverUrl]
+    if (alt && !connect.triedAlt) {
+      connect.triedAlt = true
+      const ok = await connect(alt)
+      connect.triedAlt = false
+      if (ok) return true
+      state.serverUrl = serverUrl.trim()
+      saveSettings()
+    }
     state.connection = 'error'
-    state.connectionError =
-      e instanceof TypeError
-        ? 'Could not reach the server. Is ComfyUI running? (Direct URLs need --enable-cors-header.)'
-        : e.message
+    state.connectionError = describeConnectError(e, state.serverUrl)
     return false
   }
   client.connect({
@@ -96,11 +103,37 @@ export async function connect(serverUrl = state.serverUrl) {
   return true
 }
 
+function describeConnectError(e, url) {
+  const direct = !!url
+  const hosted = location.protocol === 'https:'
+  if (e?.status === 403 || (e instanceof TypeError && direct)) {
+    return [
+      `This page (${location.origin}) isn't allowed to talk to ComfyUI at ${url || 'this server'}.`,
+      'Turn on CORS: in Comfy Desktop open Settings → Server Config and set "Enable CORS header" to *, then restart the server.',
+      'Running ComfyUI yourself? Add --enable-cors-header.',
+      hosted ? 'If Chrome asks to allow access to devices on your local network, choose Allow.' : '',
+      'Also check the port: Comfy Desktop uses 8189, standalone ComfyUI uses 8188.',
+    ]
+      .filter(Boolean)
+      .join(' ')
+  }
+  if (e instanceof TypeError) return 'Could not reach the server. Is ComfyUI running?'
+  return e.message
+}
+
 export async function refreshDefs() {
   setObjectInfo(await client.getObjectInfo())
 }
 
+// Other modules (e.g. the model manager) can listen for server websocket events.
+const messageListeners = new Set()
+export function onServerMessage(fn) {
+  messageListeners.add(fn)
+  return () => messageListeners.delete(fn)
+}
+
 function handleMessage(type, data) {
+  for (const fn of messageListeners) fn(type, data)
   switch (type) {
     case 'status':
       state.queueRemaining = data?.status?.exec_info?.queue_remaining ?? 0

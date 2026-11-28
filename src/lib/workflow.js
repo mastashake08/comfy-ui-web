@@ -345,6 +345,8 @@ export function fromUiWorkflow(wf, defs) {
     const { widgets, control } = assignWidgetValues(def, n.widgets_values)
     const node = makeNode(def ?? { classType: n.type, inputs: [], outputs: [] }, n.id, { x: n.pos?.[0] ?? n.pos?.['0'] ?? 0, y: n.pos?.[1] ?? n.pos?.['1'] ?? 0 }, { widgets, control, title: n.title })
     if (n.mode === 2 || n.mode === 4) node.data.muted = true
+    // Official templates list where to download each model the node uses.
+    if (Array.isArray(n.properties?.models) && n.properties.models.length) node.data.models = n.properties.models
     // Without a definition we can't map positional widget values to names yet; keep them for later.
     if (!def && n.widgets_values != null) node.data.pendingWidgets = n.widgets_values
     nodes.push(node)
