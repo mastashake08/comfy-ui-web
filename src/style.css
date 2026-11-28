@@ -1,0 +1,351 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap');
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn-vue/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-heading: var(--font-sans);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --ring: oklch(0.708 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --radius: 0.625rem;
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.97 0 0);
+    --sidebar-accent-foreground: oklch(0.205 0 0);
+    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+    --background: oklch(0.17 0.008 265);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.215 0.01 265);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.215 0.01 265);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.7 0.15 258);
+    --primary-foreground: oklch(0.17 0.02 265);
+    --secondary: oklch(0.27 0.012 265);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.27 0.012 265);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.29 0.014 265);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.7 0.15 258);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --sidebar: oklch(0.195 0.009 265);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    @apply font-sans;
+    }
+}
+
+/* ------------------------------------------------------------------ app */
+
+@theme inline {
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+:root {
+  --success: oklch(0.72 0.17 152);
+  --warning: oklch(0.8 0.15 80);
+  --node-head: oklch(0.255 0.012 265);
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.app-grid {
+  display: grid;
+  height: 100%;
+  grid-template-rows: 48px 1fr;
+  grid-template-columns: 1fr;
+  grid-template-areas: 'bar' 'canvas';
+}
+@media (min-width: 901px) {
+  .app-grid {
+    grid-template-columns: 0 1fr auto;
+    grid-template-areas: 'bar bar bar' 'lib canvas out';
+  }
+  .app-grid.lib-open {
+    grid-template-columns: 260px 1fr auto;
+  }
+}
+
+/* ------------------------------------------------------------------ vue flow */
+
+.vue-flow__node-comfy {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.vue-flow__edge-path {
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px color-mix(in oklch, currentColor 55%, transparent));
+}
+.vue-flow__edge:hover .vue-flow__edge-path {
+  stroke-width: 3.25;
+}
+.vue-flow__edge.animated .vue-flow__edge-path {
+  stroke-dasharray: 7 6;
+  filter: drop-shadow(0 0 7px currentColor);
+}
+.vue-flow__edge.selected .vue-flow__edge-path {
+  stroke-width: 3.5;
+  filter: drop-shadow(0 0 3px color-mix(in oklch, var(--foreground) 50%, transparent));
+}
+.vue-flow__connection-path {
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+.vue-flow__controls {
+  box-shadow: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.vue-flow__controls-button {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  fill: var(--foreground);
+}
+.vue-flow__controls-button:hover {
+  background: var(--accent);
+}
+.vue-flow__minimap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.vue-flow__selection,
+.vue-flow__nodesselection-rect {
+  background: color-mix(in oklch, var(--primary) 8%, transparent);
+  border: 1px dashed var(--primary);
+}
+
+/* sockets: glowing ports in their data type's colour */
+.sock {
+  width: 12px !important;
+  height: 12px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  border: 2.5px solid var(--card) !important;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 1px color-mix(in oklch, currentColor 60%, transparent), 0 0 10px -1px currentColor;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.sock:hover {
+  transform: scale(1.35);
+  box-shadow: 0 0 0 1px currentColor, 0 0 14px currentColor;
+}
+.sock.small {
+  width: 8px !important;
+  height: 8px !important;
+  border-width: 1.5px !important;
+  opacity: 0.45;
+  box-shadow: none;
+}
+.widget-row:hover .sock.small,
+.widget-row[data-linked='true'] .sock.small {
+  opacity: 1;
+  box-shadow: 0 0 8px currentColor;
+}
+.sock.ghost {
+  opacity: 0;
+  top: 50% !important;
+}
+.vue-flow__handle-left {
+  left: -6px;
+}
+.vue-flow__handle-right {
+  right: -6px;
+}
+.vue-flow__handle.connectingfrom,
+.vue-flow__handle.valid {
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 55%, transparent);
+}
+
+/* ------------------------------------------------------------------ canvas + nodes */
+
+.flow-canvas {
+  background:
+    radial-gradient(1200px 700px at 15% -10%, color-mix(in oklch, var(--primary) 13%, transparent), transparent 60%),
+    radial-gradient(900px 600px at 110% 110%, oklch(0.6 0.18 300 / 0.12), transparent 60%),
+    var(--background);
+}
+
+.cnode {
+  --accent-c: oklch(0.72 0.15 var(--hue));
+  background:
+    linear-gradient(180deg, oklch(0.72 0.15 var(--hue) / 0.07), transparent 120px),
+    color-mix(in oklch, var(--card) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid oklch(0.72 0.15 var(--hue) / 0.22);
+  box-shadow:
+    0 1px 0 0 oklch(1 0 0 / 0.06) inset,
+    0 18px 40px -18px oklch(0 0 0 / 0.8),
+    0 0 0 1px oklch(0 0 0 / 0.25);
+  transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s;
+}
+.cnode::before {
+  /* accent rail along the top edge */
+  content: '';
+  position: absolute;
+  inset: 0 18px auto;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(90deg, transparent, var(--accent-c), transparent);
+  opacity: 0.85;
+}
+.cnode > header {
+  border-bottom: 1px solid oklch(0.72 0.15 var(--hue) / 0.14);
+  background: linear-gradient(90deg, oklch(0.72 0.15 var(--hue) / 0.14), transparent 70%);
+}
+.cnode-chip {
+  color: var(--accent-c);
+  background: oklch(0.72 0.15 var(--hue) / 0.16);
+  box-shadow: inset 0 0 0 1px oklch(0.72 0.15 var(--hue) / 0.3);
+}
+.cnode-actions {
+  opacity: 0.35;
+  transition: opacity 0.15s;
+}
+.cnode:hover .cnode-actions,
+.cnode[data-selected='true'] .cnode-actions {
+  opacity: 1;
+}
+.cnode:hover {
+  border-color: oklch(0.72 0.15 var(--hue) / 0.45);
+}
+.cnode[data-selected='true'] {
+  border-color: var(--accent-c);
+  box-shadow:
+    0 0 0 1px var(--accent-c),
+    0 0 32px -6px oklch(0.72 0.15 var(--hue) / 0.55),
+    0 18px 40px -18px oklch(0 0 0 / 0.8);
+}
+.cnode[data-state='running'] {
+  border-color: var(--success);
+  animation: cnode-pulse 1.6s ease-in-out infinite;
+}
+.cnode[data-state='done'] .cnode-chip::after {
+  content: '';
+  position: absolute;
+  margin: -18px 0 0 18px;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--success);
+  box-shadow: 0 0 6px var(--success);
+}
+.cnode[data-state='error'] {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 1px var(--destructive), 0 0 30px -6px var(--destructive);
+}
+.cnode-unknown {
+  border-style: dashed;
+  --hue: 25;
+}
+@keyframes cnode-pulse {
+  0%, 100% { box-shadow: 0 0 0 1px var(--success), 0 0 18px -6px var(--success); }
+  50% { box-shadow: 0 0 0 1px var(--success), 0 0 38px -2px var(--success); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cnode[data-state='running'] { animation: none; }
+}
+
